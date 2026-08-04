@@ -9,13 +9,20 @@ import {
 import { useDispatch } from "react-redux";
 
 import { persistor } from "@/store/store";
-import { useLoginMutation } from "../features/auth/authApi";
+import { useLoginMutation, useSignupMutation } from "../features/auth/authApi";
 import { logout } from "../features/auth/authSlice";
 import { useAppSelector } from "../store/hooks";
 
+interface SignupPayload {
+  firstName: string;
+  lastName: string;
+  email: string;
+  password: string;
+}
+
 const AuthContext = createContext<{
   signIn: (username: string, password: string) => Promise<void>;
-  signUp: (username: string, password: string, name: string) => Promise<void>;
+  signUp: (payload: SignupPayload) => Promise<void>;
   signOut: () => Promise<void>;
   isAuthenticated: boolean;
 } | null>(null);
@@ -24,12 +31,14 @@ const AuthProvider = ({ children }: PropsWithChildren) => {
   const router = useRouter();
   const dispatch = useDispatch();
   const [login] = useLoginMutation();
+  const [signup] = useSignupMutation();
 
   const isAuthenticated = useAppSelector((state) => state.auth.isAuthenticated);
 
-  const signUp = async (username: string, password: string, name: string) => {
+  const signUp = async (payload: SignupPayload) => {
     try {
-      console.log("I am at signUp::::");
+      await signup(payload).unwrap();
+      router.replace("/(app)");
     } catch (error) {
       throw new Error("Failed to create account");
     }

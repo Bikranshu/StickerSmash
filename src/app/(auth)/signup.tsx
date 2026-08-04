@@ -12,6 +12,8 @@ import {
 import { SafeAreaView } from "react-native-safe-area-context";
 import * as Yup from "yup";
 
+import { useAuth } from "@/context/AuthContext";
+
 const PasswordStrengthIndicator = ({ password }: { password: string }) => {
   const getStrength = () => {
     let score = 0;
@@ -51,10 +53,14 @@ const PasswordStrengthIndicator = ({ password }: { password: string }) => {
 };
 
 const SignupSchema = Yup.object().shape({
-  name: Yup.string()
-    .required("Full name is required")
-    .min(2, "Name must be at least 2 characters")
-    .max(50, "Name must be less than 50 characters"),
+  firstName: Yup.string()
+    .required("First name is required")
+    .min(2, "First name must be at least 2 characters")
+    .max(50, "First name must be less than 50 characters"),
+  lastName: Yup.string()
+    .required("First name is required")
+    .min(2, "First name must be at least 2 characters")
+    .max(50, "First name must be less than 50 characters"),
   email: Yup.string()
     .required("Email is required")
     .email("Invalid email format"),
@@ -71,13 +77,15 @@ const SignupSchema = Yup.object().shape({
 });
 const SignupScreen = () => {
   const router = useRouter();
+  const { signUp } = useAuth();
   const [loading, setLoading] = useState(false);
   const [showPassword, setShowPassword] = useState(false);
   const [showConfirmPassword, setShowConfirmPassword] = useState(false);
 
   const formik = useFormik({
     initialValues: {
-      name: "",
+      firstName: "",
+      lastName: "",
       email: "",
       password: "",
       confirmPassword: "",
@@ -88,7 +96,8 @@ const SignupScreen = () => {
     onSubmit: async (values) => {
       setLoading(true);
       try {
-        console.log("values::::", values);
+        const { confirmPassword, ...signupData } = values;
+        await signUp(signupData);
       } catch (error) {
         console.error("Signup error:", error);
       } finally {
@@ -112,7 +121,7 @@ const SignupScreen = () => {
           </Text>
         </View>
 
-        {/* Name */}
+        {/* First Name */}
         <View style={{ marginBottom: 16 }}>
           <Text
             style={{
@@ -122,7 +131,7 @@ const SignupScreen = () => {
               marginBottom: 8,
             }}
           >
-            Full Name
+            First Name
           </Text>
           <TextInput
             style={{
@@ -132,19 +141,56 @@ const SignupScreen = () => {
               paddingVertical: 12,
               fontSize: 16,
               borderColor:
-                formik.touched.name && formik.errors.name
+                formik.touched.firstName && formik.errors.firstName
                   ? "#EF4444"
                   : "#D1D5DB",
             }}
             placeholder="John Doe"
-            value={formik.values.name}
-            onChangeText={formik.handleChange("name")}
-            onBlur={formik.handleBlur("name")}
+            value={formik.values.firstName}
+            onChangeText={formik.handleChange("firstName")}
+            onBlur={formik.handleBlur("firstName")}
             autoCapitalize="words"
           />
-          {formik.touched.name && formik.errors.name && (
+          {formik.touched.firstName && formik.errors.firstName && (
             <Text style={{ color: "#EF4444", fontSize: 14, marginTop: 4 }}>
-              {formik.errors.name}
+              {formik.errors.firstName}
+            </Text>
+          )}
+        </View>
+
+        {/* Last Name */}
+        <View style={{ marginBottom: 16 }}>
+          <Text
+            style={{
+              fontSize: 14,
+              fontWeight: "500",
+              color: "#374151",
+              marginBottom: 8,
+            }}
+          >
+            Last Name
+          </Text>
+          <TextInput
+            style={{
+              borderWidth: 1,
+              borderRadius: 12,
+              paddingHorizontal: 16,
+              paddingVertical: 12,
+              fontSize: 16,
+              borderColor:
+                formik.touched.lastName && formik.errors.lastName
+                  ? "#EF4444"
+                  : "#D1D5DB",
+            }}
+            placeholder="John Doe"
+            value={formik.values.lastName}
+            onChangeText={formik.handleChange("lastName")}
+            onBlur={formik.handleBlur("lastName")}
+            autoCapitalize="words"
+          />
+          {formik.touched.lastName && formik.errors.lastName && (
+            <Text style={{ color: "#EF4444", fontSize: 14, marginTop: 4 }}>
+              {formik.errors.lastName}
             </Text>
           )}
         </View>

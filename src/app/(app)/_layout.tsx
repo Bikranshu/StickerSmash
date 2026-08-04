@@ -118,11 +118,11 @@ const AppLayout = () => {
       >
         <Drawer.Section>
           <View style={styles.drawerHeader}>
-            <View style={styles.drawerAvatar}>
+            <View style={styles.userAvatar}>
               <Ionicons name="person" size={40} color="#FFFFFF" />
             </View>
-            <Text style={styles.drawerName}>{"John Doe"}</Text>
-            <Text style={styles.drawerEmail}>{"john@example.com"}</Text>
+            <Text style={styles.userName}>{"John Doe"}</Text>
+            <Text style={styles.userEmail}>{"john@example.com"}</Text>
           </View>
         </Drawer.Section>
 
@@ -239,7 +239,7 @@ const styles = StyleSheet.create({
     borderBottomColor: "#E5E7EB",
     marginBottom: 8,
   },
-  drawerAvatar: {
+  userAvatar: {
     width: 64,
     height: 64,
     borderRadius: 32,
@@ -248,12 +248,12 @@ const styles = StyleSheet.create({
     justifyContent: "center",
     marginBottom: 12,
   },
-  drawerName: {
+  userName: {
     fontSize: 18,
     fontWeight: "600",
     color: "#FFFFFF",
   },
-  drawerEmail: {
+  userEmail: {
     fontSize: 14,
     color: "rgba(255, 255, 255, 0.8)",
     marginTop: 4,

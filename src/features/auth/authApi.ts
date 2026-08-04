@@ -6,6 +6,13 @@ interface LoginCredentials {
   password: string;
 }
 
+interface SignupCredentials {
+  firstName: string;
+  lastName: string;
+  email: string;
+  password: string;
+}
+
 interface AuthResponse {
   user: {
     id: string;
@@ -44,8 +51,30 @@ export const authApi = apiSlice.injectEndpoints({
         }
       },
     }),
+    signup: builder.mutation<AuthResponse, SignupCredentials>({
+      query: (credentials) => ({
+        url: "/users/add",
+        method: "POST",
+        body: credentials,
+      }),
+      async onQueryStarted(_, { dispatch, queryFulfilled }) {
+        try {
+          const { data } = await queryFulfilled;
+          dispatch(
+            login({
+              user: data.user,
+              token: data.token,
+              refreshToken: data.refreshToken ?? null,
+              isAuthenticated: data.isAuthenticated ?? true,
+            }),
+          );
+        } catch (error) {
+          console.error("Signup failed:", error);
+        }
+      },
+    }),
   }),
   overrideExisting: false,
 });
 
-export const { useLoginMutation } = authApi;
+export const { useLoginMutation, useSignupMutation } = authApi;
