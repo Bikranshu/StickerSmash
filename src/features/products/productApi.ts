@@ -41,25 +41,32 @@ interface ProductResponse {
   images: string[];
 }
 
+const PAGE_SIZE = 10;
+
 export const productApi = apiSlice.injectEndpoints({
   endpoints: (builder) => ({
-    getProducts: builder.query<
-      ProductsResponse,
-      {
-        limit?: number;
-        skip?: number;
-      } | void
-    >({
-      query: (params) => ({
+    // Infinite Query for Products
+    getProducts: builder.infiniteQuery<ProductsResponse, void, number>({
+      infiniteQueryOptions: {
+        initialPageParam: 0,
+        getNextPageParam: (lastPage) => {
+          const nextSkip = lastPage.skip + PAGE_SIZE;
+          if (nextSkip >= lastPage.total) {
+            return undefined;
+          }
+          return nextSkip;
+        },
+      },
+      query: ({ pageParam }) => ({
         url: "/products",
         params: {
-          limit: params?.limit ?? 20,
-          skip: params?.skip ?? 0,
+          limit: PAGE_SIZE,
+          skip: pageParam,
         },
       }),
-      providesTags: ["Products"],
     }),
 
+    // Query for Single Product
     getProductById: builder.query<ProductResponse, number>({
       query: (id) => ({
         url: `/products/${id}`,
@@ -67,6 +74,8 @@ export const productApi = apiSlice.injectEndpoints({
       providesTags: (_result, _error, id) => [{ type: "Products", id }],
     }),
   }),
+  overrideExisting: false,
 });
 
-export const { useGetProductsQuery, useGetProductByIdQuery } = productApi;
+export const { useGetProductsInfiniteQuery, useGetProductByIdQuery } =
+  productApi;

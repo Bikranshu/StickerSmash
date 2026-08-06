@@ -8,15 +8,31 @@ import {
 } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 
-import { useGetProductsQuery } from "../../features/products/productApi";
+import { useGetProductsInfiniteQuery } from "../../features/products/productApi";
 
 const HomeScreen = () => {
-  const { data, isLoading, error } = useGetProductsQuery({
-    limit: 10,
-    skip: 0,
-  });
+  const { data, isLoading, isFetchingNextPage, hasNextPage, fetchNextPage } =
+    useGetProductsInfiniteQuery();
 
-  if (isLoading) {
+  const products = data?.pages.flatMap((page) => page.products) ?? [];
+
+  const loadMore = () => {
+    if (!hasNextPage) return;
+    if (isFetchingNextPage) return;
+
+    fetchNextPage();
+  };
+  const renderFooter = () => {
+    if (!isFetchingNextPage) return null;
+
+    return (
+      <View style={{ paddingVertical: 20 }}>
+        <ActivityIndicator size="small" color="#2563EB" />
+      </View>
+    );
+  };
+
+  if (isLoading && !isFetchingNextPage) {
     return (
       <View style={styles.center}>
         <ActivityIndicator size="large" color="#2563EB" />
@@ -24,23 +40,18 @@ const HomeScreen = () => {
     );
   }
 
-  if (error) {
-    return (
-      <View style={styles.center}>
-        <Text>Something went wrong.</Text>
-      </View>
-    );
-  }
-
   return (
     <SafeAreaView style={styles.container}>
       <FlatList
-        data={data?.products}
+        data={products}
         numColumns={2}
         keyExtractor={(item) => item.id.toString()}
         contentContainerStyle={styles.list}
         columnWrapperStyle={styles.row}
         showsVerticalScrollIndicator={false}
+        onEndReached={loadMore}
+        onEndReachedThreshold={0.3}
+        ListFooterComponent={renderFooter}
         renderItem={({ item }) => (
           <View style={styles.card}>
             <View style={styles.discountBadge}>
